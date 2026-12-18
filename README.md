@@ -107,3 +107,15 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+# Windows desktop build
+
+The Windows version uses Electron and the existing GymBro screens and Firebase project. Use Node.js 22.11 or later on Windows x64.
+
+```powershell
+npm ci --legacy-peer-deps
+npm run desktop:smoke
+npm run desktop:build
+```
+
+The installer and unpacked executable are generated in `desktop/release/`. Use `npm run desktop:start` to launch the desktop app directly. Sign in with your existing GymBro email and password. Schedule sharing copies the message to the Windows clipboard, and summary generation uses the existing Firebase callable function with the app's local summary fallback.

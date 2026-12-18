@@ -54,17 +54,14 @@ const AiSummaryCard = ({ refreshTrigger = 0 }) => {
   const requestRef = useRef(0);
   const [selectedGoal, setSelectedGoal] = useState(null);
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [savingGoal, setSavingGoal] = useState(false);
+  const [goalError, setGoalError] = useState('');
   const [expanded, setExpanded] = useState(false);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (loaded && !goal) {
-      setSelectedGoal('maintain');
-      setShowGoalModal(true);
-    }
-  }, [loaded, goal]);
+  const goalModalVisible = showGoalModal || (loaded && !goal);
 
   const loadSummary = async (
     selectedGoalValue,
@@ -110,21 +107,27 @@ const AiSummaryCard = ({ refreshTrigger = 0 }) => {
 
   const openGoalModal = () => {
     setSelectedGoal(goal || 'maintain');
+    setGoalError('');
     setShowGoalModal(true);
   };
 
   const continueWithGoal = async () => {
+    if (savingGoal) return;
     const nextGoal = selectedGoal || 'maintain';
+    setSavingGoal(true);
+    setGoalError('');
     try {
       await saveGoal(nextGoal);
       setShowGoalModal(false);
+      setSelectedGoal(null);
       if (nextGoal === goal) {
         await loadSummary(nextGoal, true);
       }
     } catch (err) {
       console.error('[AI Summary] Failed to save goal:', err);
-      setError('Unable to save your goal.');
-      setShowGoalModal(false);
+      setGoalError('Unable to save your goal. Check your connection and try again.');
+    } finally {
+      setSavingGoal(false);
     }
   };
 
@@ -148,7 +151,7 @@ const AiSummaryCard = ({ refreshTrigger = 0 }) => {
     );
   };
 
-  if (!goal && !showGoalModal) return null;
+  if (!goal && !goalModalVisible) return null;
 
   const trend = summary?.weightChange?.trend || 'stable';
   const trendColor = getGoalTrend({ goal, delta: summary?.weightChange?.value, hasComparison: !!summary?.previousWeight }).color;
@@ -284,11 +287,11 @@ const AiSummaryCard = ({ refreshTrigger = 0 }) => {
 
       {/* Goal Modal */}
       <Modal
-        visible={showGoalModal}
+        visible={goalModalVisible}
         transparent
         animationType="fade"
         onRequestClose={() => {
-          if (goal) setShowGoalModal(false);
+          if (goal && !savingGoal) setShowGoalModal(false);
         }}
       >
         <View style={styles.modalOverlay}>
@@ -300,10 +303,11 @@ const AiSummaryCard = ({ refreshTrigger = 0 }) => {
 
             <View style={styles.goalList}>
               {GOALS.map((item) => {
-                const selected = selectedGoal === item.id;
+                const selected = (selectedGoal || goal || 'maintain') === item.id;
                 return (
                   <TouchableOpacity
                     key={item.id}
+                    disabled={savingGoal}
                     activeOpacity={0.8}
                     onPress={() => setSelectedGoal(item.id)}
                     style={[styles.goalOption, selected && styles.goalOptionSelected]}
@@ -321,8 +325,9 @@ const AiSummaryCard = ({ refreshTrigger = 0 }) => {
               })}
             </View>
 
-            <TouchableOpacity activeOpacity={0.85} onPress={continueWithGoal} style={styles.continueButton}>
-              <Text style={styles.continueText}>Continue</Text>
+            {goalError ? <Text style={styles.errorText}>{goalError}</Text> : null}
+            <TouchableOpacity activeOpacity={0.85} disabled={savingGoal} onPress={continueWithGoal} style={styles.continueButton}>
+              {savingGoal ? <ActivityIndicator color={C.white} /> : <Text style={styles.continueText}>Continue</Text>}
             </TouchableOpacity>
           </View>
         </View>

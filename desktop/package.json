@@ -1,0 +1,8 @@
+{
+  "name": "gymbro-schedule-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GymBro Schedule for Windows",
+  "author": "GymBro",
+  "main": "main.cjs"
+}

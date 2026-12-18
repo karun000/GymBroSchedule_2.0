@@ -1,0 +1,28 @@
+appId: com.gymbro.schedule.desktop
+productName: GymBro Schedule
+electronVersion: 40.10.0
+electronDist: node_modules/electron/dist
+directories:
+  app: desktop
+  output: desktop/release
+files:
+  - dist/**
+  - main.cjs
+  - preload.cjs
+  - package.json
+asar: true
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+protocols:
+  - name: GymBro schedule import
+    schemes: [gymbro]

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchUserRecords } from './records';
 import { auth } from './firebase';
 import { createSummaryCache } from '../utils/aiSummaryCache';
+import { requestDesktopSummary } from './summaryProvider';
 
 const getCachedSummary = createSummaryCache(AsyncStorage);
 
@@ -10,7 +11,7 @@ const getCachedSummary = createSummaryCache(AsyncStorage);
 // -----------------------------------------------------------------------------
 // IMPORTANT: These keys have been exposed in source code/chat.
 // Revoke them and create new keys before using this in a real app.
-const NVIDIA_NIM_API_KEY = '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';
+import { NVIDIA_NIM_API_KEY } from './summaryProvider';
 
 // -----------------------------------------------------------------------------
 // MODELS
@@ -939,7 +940,9 @@ export const generateFitnessSummary = async ({
         measurements: measurementRecords,
       }, async () => {
         await onAIRequestStart?.();
-        const result = await generateNvidiaNimSummary(aiPayload);
+        const result = requestDesktopSummary
+          ? await requestDesktopSummary(aiPayload, forceRefresh)
+          : await generateNvidiaNimSummary(aiPayload);
         if (!isValidSummaryShape(result) || isPlaceholderResult(result)) {
           throw new Error('NVIDIA returned an invalid summary.');
         }

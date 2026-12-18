@@ -10,16 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getFirestore } from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-
-const firebaseConfig = {
-  apiKey: "AIzaSyD-N5fgJ2-ZoZN85wdp4v53xdJ-8jMHHcw",
-  authDomain: "gymbroschedule-2.firebaseapp.com",
-  projectId: "gymbroschedule-2",
-  storageBucket: "gymbroschedule-2.firebasestorage.app",
-  messagingSenderId: "598610094756",
-  appId: "1:598610094756:web:3433bafab3c200a853d431",
-  measurementId: "G-B5CW0ZXW1B",
-};
+import { firebaseConfig } from './firebaseConfig';
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 const persistence = getReactNativePersistence(AsyncStorage);
